@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CompletionToast } from './components/CompletionToast';
 import { CustomTimesPanel } from './components/CustomTimesPanel';
 import { Header } from './components/Header';
 import { PresetSelector } from './components/PresetSelector';
@@ -29,6 +30,7 @@ export function App() {
   );
   const [showCustomTimes, setShowCustomTimes] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [toastMessage, setToastMessage] = useState<{ title: string; body: string } | null>(null);
 
   const activeConfig = presets[activePresetKey];
   const totalSeconds = getPhaseMinutes(activeConfig, phase) * 60;
@@ -45,23 +47,31 @@ export function App() {
   }, [remainingSeconds, phase, isRunning]);
 
   const notifyPhaseComplete = useCallback(
-    (finishedPhase: Phase) => {
+    (finishedPhase: Phase, nextPhase: Phase, nextCompletedCycles: number) => {
       if (behaviorSettings.soundEnabled) {
         playAlertSound(behaviorSettings.soundType, behaviorSettings.soundVolume);
       }
+
+      const title =
+        finishedPhase === 'focus' ? 'Bloque de enfoque completado' : 'Descanso terminado';
+      const body =
+        finishedPhase === 'focus'
+          ? nextPhase === 'longBreak'
+            ? `Completaste ${activeConfig.cyclesBeforeLongBreak} bloques. Toma ${activeConfig.longBreakMinutes} min de descanso largo.`
+            : `Toma ${activeConfig.shortBreakMinutes} min de descanso corto (Ciclo ${nextCompletedCycles} de ${activeConfig.cyclesBeforeLongBreak} listo).`
+          : 'Listo para iniciar el siguiente bloque de enfoque.';
+
+      setToastMessage({ title, body });
+
       if (
         behaviorSettings.notificationsEnabled &&
         typeof Notification !== 'undefined' &&
         Notification.permission === 'granted'
       ) {
-        const body =
-          finishedPhase === 'focus'
-            ? 'Bloque de enfoque completado. Es momento de descansar.'
-            : 'Descanso terminado. Listo para el siguiente bloque.';
-        new Notification('NIVOPomodoro', { body });
+        new Notification('NIVOPomodoro', { body, icon: '/favicon.svg' });
       }
     },
-    [behaviorSettings],
+    [behaviorSettings, activeConfig],
   );
 
   const advanceToNextPhase = useCallback(
@@ -89,7 +99,7 @@ export function App() {
       setRemainingSeconds(nextSeconds);
 
       if (fromTimerCompletion) {
-        notifyPhaseComplete(phase);
+        notifyPhaseComplete(phase, nextPhase, nextCompletedCycles);
         const shouldAutoStart =
           nextPhase === 'focus'
             ? behaviorSettings.autoStartFocus
@@ -213,6 +223,14 @@ export function App() {
           settings={behaviorSettings}
           onChange={setBehaviorSettings}
           onClose={() => setShowSettingsModal(false)}
+        />
+      )}
+
+      {toastMessage && (
+        <CompletionToast
+          title={toastMessage.title}
+          body={toastMessage.body}
+          onDismiss={() => setToastMessage(null)}
         />
       )}
     </div>
