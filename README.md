@@ -12,7 +12,7 @@ Temporizador minimalista de enfoque basado en la **técnica Pomodoro** de France
 La técnica Pomodoro divide el trabajo en bloques de concentración seguidos de pausas estructuradas:
 
 - **Clásico (Cirillo):** 25 min de enfoque · 5 min de descanso corto · 15 min de descanso largo (cada 4 bloques).
-- **Flujo Profundo:** 50 min de enfoque · 10 min de descanso corto · 20 min de descanso largo (cada 4 bloques).
+- **Intermedio:** 40 min de enfoque · 10 min de descanso corto · 20 min de descanso largo (cada 4 bloques).
 - **Extendido:** 50 min de enfoque · 15 min de descanso corto · 30 min de descanso largo (cada 4 bloques).
 - **Personalizado:** Configuración libre de minutos de enfoque, descanso corto, descanso largo y cantidad de ciclos por ronda.
 

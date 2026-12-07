@@ -12,9 +12,9 @@ export const DEFAULT_PRESETS: Record<PresetKey, TimerPreset> = {
   },
   deep: {
     key: 'deep',
-    name: 'Flujo Profundo',
-    subtitle: '50 / 10 · 20m',
-    focusMinutes: 50,
+    name: 'Intermedio',
+    subtitle: '40 / 10 · 20m',
+    focusMinutes: 40,
     shortBreakMinutes: 10,
     longBreakMinutes: 20,
     cyclesBeforeLongBreak: 4,
