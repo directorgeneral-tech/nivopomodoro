@@ -3,7 +3,7 @@
 Temporizador minimalista de enfoque basado en la **técnica Pomodoro** de Francesco Cirillo, desarrollado con **Vite + React + TypeScript + Tailwind CSS** bajo la identidad visual oficial de **NIVONODE**.
 
 - **Dominio objetivo:** `pomodoro.nivonode.com.mx` (Cloudflare Pages)
-- **Estado actual:** Fase 1 — Interfaz visual interactiva con datos por defecto (lista para evolucionar a PWA).
+- **Estado actual:** Fase 2 — PWA habilitada (`manifest.webmanifest`, iconos y Service Worker con soporte offline).
 
 ---
 
@@ -101,8 +101,8 @@ nivopomodoro/
 
 ---
 
-## Próximos pasos (Fase 2 — PWA)
+## Configuración PWA (Fase 2 implementada)
 
-- Agregar `manifest.webmanifest` e iconos (`192x192`, `512x512`).
-- Integrar `vite-plugin-pwa` para soporte offline y actualización automática.
-- Persistir preferencias del usuario en `localStorage`.
+- **`manifest.webmanifest`:** Generado automáticamente en `dist/manifest.webmanifest` vía `vite-plugin-pwa` con `display: "standalone"`, `theme_color: "#0A192F"` y `background_color: "#0A192F"`.
+- **Iconos:** `public/pwa-192x192.png`, `public/pwa-512x512.png` (estándar y `maskable`) y `public/apple-touch-icon.png`.
+- **Service Worker:** Generado con Workbox (`registerType: "autoUpdate"`) para caché offline de todos los assets estáticos.

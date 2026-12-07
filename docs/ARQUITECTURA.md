@@ -24,6 +24,6 @@ El temporizador opera con tres fases definidas en `src/types/pomodoro.ts`:
 
 Las alertas sonoras se generan mediante `AudioContext` (Web Audio API) en tiempo real. Esto evita descargar archivos `.mp3`/`.wav` externos y facilita el funcionamiento offline cuando se active el Service Worker de la PWA.
 
-## 4. Preparación para PWA
+## 4. Implementación PWA
 
-`index.html` ya incluye `theme-color` (`#0A192F`) y metadatos `apple-mobile-web-app-capable`. En la siguiente fase basta con instalar `vite-plugin-pwa`, generar los iconos de la app y configurar la estrategia de caché para assets estáticos.
+`vite.config.ts` integra `vite-plugin-pwa` con `registerType: 'autoUpdate'` y Workbox (`globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']`), generando `manifest.webmanifest` y el Service Worker (`sw.js`) automáticamente al compilar con `npm run build`. `index.html` enlaza los iconos `pwa-192x192.png` y `apple-touch-icon.png` sobre el color de tema `#0A192F`.
