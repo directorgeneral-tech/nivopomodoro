@@ -19,6 +19,7 @@ La técnica Pomodoro divide el trabajo en bloques de concentración seguidos de 
 ### Experiencia visual y controles
 - **Anillo de progreso en Cyan (`#00F5D4`):** Inicia completamente en blanco (`#E2E8F0`) y se llena progresivamente en Cyan conforme avanza el conteo regresivo, hasta quedar 100% Cyan al llegar a `00:00`.
 - **Ajustes de comportamiento:** Separados de los tiempos para controlar el auto-inicio de descansos/enfoque, tipo de alerta sonora sintetizada sin archivos externos (`Campana suave`, `Pulso digital`, `Doble tono`), volumen y notificaciones del navegador.
+- **Aviso visual al finalizar bloque:** Toast dentro de la app (`CompletionToast`) con el favicon del reloj de arena Cyan, además de la notificación nativa del navegador cuando está habilitada.
 
 ---
 
@@ -66,9 +67,14 @@ nivopomodoro/
 ├── docs/
 │   └── ARQUITECTURA.md          # Documentación técnica y hoja de ruta PWA
 ├── public/
-│   └── nivonode-logo.png        # Logo oficial de NIVONODE
+│   ├── apple-touch-icon.png     # Icono iOS (180x180)
+│   ├── favicon.svg              # Favicon reloj de arena con arena Cyan (#00F5D4)
+│   ├── nivonode-logo.png        # Logo oficial de NIVONODE
+│   ├── pwa-192x192.png          # Icono PWA (192x192)
+│   └── pwa-512x512.png          # Icono PWA (512x512, estándar y maskable)
 ├── src/
 │   ├── components/
+│   │   ├── CompletionToast.tsx  # Aviso visual en pantalla al finalizar un bloque
 │   │   ├── CustomTimesPanel.tsx # Editor de tiempos personalizados
 │   │   ├── Header.tsx           # Cabecera con logo, silencio rápido y ajustes
 │   │   ├── PresetSelector.tsx   # Selector de estilos de trabajo
