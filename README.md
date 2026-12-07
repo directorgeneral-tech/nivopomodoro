@@ -1,0 +1,108 @@
+# NIVOPomodoro
+
+Temporizador minimalista de enfoque basado en la **técnica Pomodoro** de Francesco Cirillo, desarrollado con **Vite + React + TypeScript + Tailwind CSS** bajo la identidad visual oficial de **NIVONODE**.
+
+- **Dominio objetivo:** `pomodoro.nivonode.com.mx` (Cloudflare Pages)
+- **Estado actual:** Fase 1 — Interfaz visual interactiva con datos por defecto (lista para evolucionar a PWA).
+
+---
+
+## Metodología implementada
+
+La técnica Pomodoro divide el trabajo en bloques de concentración seguidos de pausas estructuradas:
+
+- **Clásico (Cirillo):** 25 min de enfoque · 5 min de descanso corto · 15 min de descanso largo (cada 4 bloques).
+- **Flujo Profundo:** 50 min de enfoque · 10 min de descanso corto · 20 min de descanso largo (cada 4 bloques).
+- **Extendido:** 50 min de enfoque · 15 min de descanso corto · 30 min de descanso largo (cada 4 bloques).
+- **Personalizado:** Configuración libre de minutos de enfoque, descanso corto, descanso largo y cantidad de ciclos por ronda.
+
+### Experiencia visual y controles
+- **Anillo de progreso en Cyan (`#00F5D4`):** Inicia completamente en blanco (`#E2E8F0`) y se llena progresivamente en Cyan conforme avanza el conteo regresivo, hasta quedar 100% Cyan al llegar a `00:00`.
+- **Ajustes de comportamiento:** Separados de los tiempos para controlar el auto-inicio de descansos/enfoque, tipo de alerta sonora sintetizada sin archivos externos (`Campana suave`, `Pulso digital`, `Doble tono`), volumen y notificaciones del navegador.
+
+---
+
+## Identidad visual (NIVONODE)
+
+- **Fondo principal:** `#0A192F` (azul noche profundo, tema oscuro)
+- **Acento:** `#00F5D4` (cian neón) aplicado exclusivamente en el nodo del logo, el botón principal (`Iniciar` / `Pausar`) y el progreso del anillo
+- **Tipografía:** `Inter` con números tabulares (`tabular-nums`)
+- **Logo:** [public/nivonode-logo.png](public/nivonode-logo.png) (sin modificaciones)
+
+---
+
+## Instalación y ejecución local
+
+### Requisitos
+- Node.js 20+ (recomendado Node 22)
+- npm 10+
+
+### Pasos
+```bash
+git clone https://github.com/directorgeneral-tech/nivopomodoro.git
+cd nivopomodoro
+npm install
+npm run dev
+```
+
+Por defecto Vite abrirá la aplicación en `http://localhost:5173`. Si ese puerto está ocupado en tu equipo, puedes indicar otro:
+
+```bash
+npm run dev -- --port 5179
+```
+
+### Compilación para producción
+```bash
+npm run build
+npm run preview
+```
+
+---
+
+## Estructura del proyecto
+
+```text
+nivopomodoro/
+├── docs/
+│   └── ARQUITECTURA.md          # Documentación técnica y hoja de ruta PWA
+├── public/
+│   └── nivonode-logo.png        # Logo oficial de NIVONODE
+├── src/
+│   ├── components/
+│   │   ├── CustomTimesPanel.tsx # Editor de tiempos personalizados
+│   │   ├── Header.tsx           # Cabecera con logo, silencio rápido y ajustes
+│   │   ├── PresetSelector.tsx   # Selector de estilos de trabajo
+│   │   ├── SettingsModal.tsx    # Ajustes de comportamiento (auto-inicio, audio, notificaciones)
+│   │   └── TimerRing.tsx        # Reloj circular, fases, indicador de ciclos y controles
+│   ├── data/
+│   │   └── mockPresets.ts       # Perfiles y configuración inicial por defecto
+│   ├── types/
+│   │   └── pomodoro.ts          # Tipos TypeScript
+│   ├── utils/
+│   │   └── sound.ts             # Síntesis de alertas sonoras con Web Audio API
+│   ├── App.tsx                  # Estado principal del temporizador y transiciones de ciclo
+│   ├── index.css                # Configuración Tailwind CSS v4 y estilos base
+│   └── main.tsx                 # Punto de entrada React
+├── index.html                   # Metadatos HTML y preparación base para PWA
+├── package.json
+└── vite.config.ts
+```
+
+---
+
+## Despliegue en Cloudflare Pages (`pomodoro.nivonode.com.mx`)
+
+1. Conecta el repositorio `directorgeneral-tech/nivopomodoro` en **Cloudflare Pages**.
+2. Configura el build:
+   - **Framework preset:** `Vite`
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+3. Agrega el dominio personalizado **`pomodoro.nivonode.com.mx`** en la pestaña *Custom domains* de Cloudflare Pages.
+
+---
+
+## Próximos pasos (Fase 2 — PWA)
+
+- Agregar `manifest.webmanifest` e iconos (`192x192`, `512x512`).
+- Integrar `vite-plugin-pwa` para soporte offline y actualización automática.
+- Persistir preferencias del usuario en `localStorage`.

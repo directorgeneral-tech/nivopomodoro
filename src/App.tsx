@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useState } from 'react';
+import { CustomTimesPanel } from './components/CustomTimesPanel';
+import { Header } from './components/Header';
+import { PresetSelector } from './components/PresetSelector';
+import { SettingsModal } from './components/SettingsModal';
+import { TimerRing } from './components/TimerRing';
+import { DEFAULT_BEHAVIOR_SETTINGS, DEFAULT_PRESETS } from './data/mockPresets';
+import type { BehaviorSettings, Phase, PresetKey, TimerPreset } from './types/pomodoro';
+import { playAlertSound } from './utils/sound';
+
+function getPhaseMinutes(preset: TimerPreset, phase: Phase): number {
+  if (phase === 'focus') return preset.focusMinutes;
+  if (phase === 'shortBreak') return preset.shortBreakMinutes;
+  return preset.longBreakMinutes;
+}
+
+export function App() {
+  const [presets, setPresets] = useState<Record<PresetKey, TimerPreset>>(DEFAULT_PRESETS);
+  const [activePresetKey, setActivePresetKey] = useState<PresetKey>('classic');
+  const [phase, setPhase] = useState<Phase>('focus');
+  const [completedCycles, setCompletedCycles] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(
+    DEFAULT_PRESETS.classic.focusMinutes * 60,
+  );
+  const [isRunning, setIsRunning] = useState(false);
+
+  const [behaviorSettings, setBehaviorSettings] = useState<BehaviorSettings>(
+    DEFAULT_BEHAVIOR_SETTINGS,
+  );
+  const [showCustomTimes, setShowCustomTimes] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+
+  const activeConfig = presets[activePresetKey];
+  const totalSeconds = getPhaseMinutes(activeConfig, phase) * 60;
+
+  // Update browser tab title with live countdown
+  useEffect(() => {
+    const mins = Math.floor(remainingSeconds / 60)
+      .toString()
+      .padStart(2, '0');
+    const secs = (remainingSeconds % 60).toString().padStart(2, '0');
+    const phaseText =
+      phase === 'focus' ? 'Enfoque' : phase === 'shortBreak' ? 'Descanso' : 'Descanso largo';
+    document.title = isRunning ? `${mins}:${secs} · ${phaseText} | NIVOPomodoro` : 'NIVOPomodoro | NIVONODE';
+  }, [remainingSeconds, phase, isRunning]);
+
+  const notifyPhaseComplete = useCallback(
+    (finishedPhase: Phase) => {
+      if (behaviorSettings.soundEnabled) {
+        playAlertSound(behaviorSettings.soundType, behaviorSettings.soundVolume);
+      }
+      if (
+        behaviorSettings.notificationsEnabled &&
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted'
+      ) {
+        const body =
+          finishedPhase === 'focus'
+            ? 'Bloque de enfoque completado. Es momento de descansar.'
+            : 'Descanso terminado. Listo para el siguiente bloque.';
+        new Notification('NIVOPomodoro', { body });
+      }
+    },
+    [behaviorSettings],
+  );
+
+  const advanceToNextPhase = useCallback(
+    (fromTimerCompletion: boolean) => {
+      let nextPhase: Phase = 'focus';
+      let nextCompletedCycles = completedCycles;
+
+      if (phase === 'focus') {
+        nextCompletedCycles = completedCycles + 1;
+        if (nextCompletedCycles >= activeConfig.cyclesBeforeLongBreak) {
+          nextPhase = 'longBreak';
+        } else {
+          nextPhase = 'shortBreak';
+        }
+      } else {
+        if (phase === 'longBreak') {
+          nextCompletedCycles = 0;
+        }
+        nextPhase = 'focus';
+      }
+
+      const nextSeconds = getPhaseMinutes(activeConfig, nextPhase) * 60;
+      setCompletedCycles(nextCompletedCycles);
+      setPhase(nextPhase);
+      setRemainingSeconds(nextSeconds);
+
+      if (fromTimerCompletion) {
+        notifyPhaseComplete(phase);
+        const shouldAutoStart =
+          nextPhase === 'focus'
+            ? behaviorSettings.autoStartFocus
+            : behaviorSettings.autoStartBreaks;
+        setIsRunning(shouldAutoStart);
+      } else {
+        setIsRunning(false);
+      }
+    },
+    [phase, completedCycles, activeConfig, behaviorSettings, notifyPhaseComplete],
+  );
+
+  // Countdown tick
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const intervalId = window.setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(intervalId);
+          advanceToNextPhase(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isRunning, advanceToNextPhase]);
+
+  const handleSelectPhase = (nextPhase: Phase) => {
+    setIsRunning(false);
+    setPhase(nextPhase);
+    setRemainingSeconds(getPhaseMinutes(activeConfig, nextPhase) * 60);
+  };
+
+  const handleReset = () => {
+    setIsRunning(false);
+    setRemainingSeconds(getPhaseMinutes(activeConfig, phase) * 60);
+  };
+
+  const handleSelectPreset = (key: PresetKey) => {
+    setActivePresetKey(key);
+    if (key === 'custom') {
+      setShowCustomTimes(true);
+      return;
+    }
+    setShowCustomTimes(false);
+    setIsRunning(false);
+    setCompletedCycles(0);
+    setPhase('focus');
+    setRemainingSeconds(presets[key].focusMinutes * 60);
+  };
+
+  const handleApplyCustomTimes = (values: {
+    focusMinutes: number;
+    shortBreakMinutes: number;
+    longBreakMinutes: number;
+    cyclesBeforeLongBreak: number;
+  }) => {
+    const updatedCustom: TimerPreset = {
+      ...presets.custom,
+      ...values,
+    };
+    setPresets((prev) => ({ ...prev, custom: updatedCustom }));
+    setActivePresetKey('custom');
+    setShowCustomTimes(false);
+    setIsRunning(false);
+    setCompletedCycles(0);
+    setPhase('focus');
+    setRemainingSeconds(updatedCustom.focusMinutes * 60);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A192F] text-[#E2E8F0] flex flex-col justify-between selection:bg-[#00F5D4]/20 selection:text-[#00F5D4]">
+      <Header
+        soundEnabled={behaviorSettings.soundEnabled}
+        onToggleSound={() =>
+          setBehaviorSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+        }
+        onOpenSettings={() => setShowSettingsModal(true)}
+      />
+
+      <main className="flex-1 w-full max-w-2xl mx-auto px-6 py-8 flex flex-col items-center justify-center gap-8">
+        <TimerRing
+          phase={phase}
+          remainingSeconds={remainingSeconds}
+          totalSeconds={totalSeconds}
+          completedCycles={completedCycles}
+          cyclesBeforeLongBreak={activeConfig.cyclesBeforeLongBreak}
+          isRunning={isRunning}
+          onSelectPhase={handleSelectPhase}
+          onStartPause={() => setIsRunning((prev) => !prev)}
+          onReset={handleReset}
+          onSkip={() => advanceToNextPhase(false)}
+        />
+
+        <PresetSelector
+          presets={presets}
+          activePresetKey={activePresetKey}
+          activeConfig={activeConfig}
+          onSelectPreset={handleSelectPreset}
+        />
+
+        {showCustomTimes && (
+          <CustomTimesPanel
+            initialValues={presets.custom}
+            onApply={handleApplyCustomTimes}
+            onClose={() => setShowCustomTimes(false)}
+          />
+        )}
+      </main>
+
+      <footer className="w-full max-w-3xl mx-auto px-6 py-4 border-t border-[#1E2D4A] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+        <span>NIVONODE · Automatiza hoy. Escala mañana.</span>
+        <span>pomodoro.nivonode.com.mx</span>
+      </footer>
+
+      {showSettingsModal && (
+        <SettingsModal
+          settings={behaviorSettings}
+          onChange={setBehaviorSettings}
+          onClose={() => setShowSettingsModal(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
