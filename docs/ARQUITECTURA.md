@@ -28,8 +28,17 @@ Las alertas sonoras se generan mediante `AudioContext` (Web Audio API) en tiempo
 
 `vite.config.ts` integra `vite-plugin-pwa` con `registerType: 'autoUpdate'` y Workbox (`globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']`), generando `manifest.webmanifest` y el Service Worker (`sw.js`) automáticamente al compilar con `npm run build`. `index.html` enlaza `favicon.svg` (reloj de arena con arena Cyan `#00F5D4`) y los iconos `pwa-192x192.png` / `apple-touch-icon.png` sobre el color de tema `#0A192F`.
 
-Al finalizar cualquier bloque, `App.tsx` dispara siempre `CompletionToast` dentro de la app (con `favicon.svg`) y, si el usuario otorgó permiso en **Ajustes**, envía también la notificación nativa del navegador (`Notification`).
+Al finalizar cualquier bloque, `App.tsx` dispara siempre `CompletionToast` dentro de la app (con `favicon.svg`) y, si el usuario otorgó permiso en **Ajustes**, envía también la notificación nativa del navegador (`Notification`). Al completar una ronda completa (`4/4`), se muestra `RoundCelebrationModal` y `dailyStats.ts` registra los bloques y minutos del día en `localStorage`.
 
 ## 5. Analítica de Eventos (`src/utils/analytics.ts`)
 
 Integración con **PostHog** (`us.i.posthog.com`) usando `persistence: 'localStorage'`, `autocapture: false` y un `device_id` anónimo generado localmente. Todos los envíos están encapsulados en `try/catch` para no afectar el uso offline ni navegadores con bloqueadores. Eventos registrados: `app_opened`, `pwa_installed`, `preset_selected`, `timer_started`, `timer_paused`, `timer_reset`, `timer_skipped`, `block_completed` y `settings_changed`.
+
+## 6. Hoja de Ruta — Fase 4 (Retención, Ranking y Monetización Pro)
+
+Activar una vez validada tracción en PostHog (~50–100 usuarios activos semanales):
+
+1. **Historial semanal local (Gratis):** Ampliar `dailyStats.ts` para guardar los últimos 7 días (`L M X J V S D`) en `localStorage` con visualización minimalista.
+2. **Backend en Cloudflare (Worker + D1):** Crear base D1 con tablas `users` (`id`, `email`, `plan`, `created_at`) y `daily_focus` (`user_id`, `date`, `blocks`, `minutes`), más endpoints `/api/sync` y `/api/ranking`.
+3. **Cuenta opcional + Ranking (`Top X%`):** Registro ligero (*Magic Link* o Google) para sincronizar PC + móvil y calcular el percentil semanal frente al resto de usuarios.
+4. **Plan Pro:** Checkout con Stripe / MercadoPago vía webhook al Worker para habilitar historial ilimitado, exportación CSV, sonidos ambientales y ranking avanzado.
