@@ -1,4 +1,5 @@
 import { Volume2, X } from 'lucide-react';
+import { useState } from 'react';
 import type { BehaviorSettings, SoundType } from '../types/pomodoro';
 import { playAlertSound } from '../utils/sound';
 
@@ -15,14 +16,39 @@ const SOUND_OPTIONS: { value: SoundType; label: string }[] = [
 ];
 
 export function SettingsModal({ settings, onChange, onClose }: SettingsModalProps) {
+  const isNotificationSupported = typeof Notification !== 'undefined';
+  const initialBlocked = isNotificationSupported && Notification.permission === 'denied';
+  const [notificationHint, setNotificationHint] = useState<string | null>(
+    !isNotificationSupported
+      ? 'Tu navegador actual no soporta notificaciones del sistema; el aviso visual dentro de la app seguirá funcionando.'
+      : initialBlocked
+        ? 'Las notificaciones están bloqueadas en tu navegador. Actívalas en el candado junto a la URL (pomodoro.nivonode.com.mx). El aviso visual dentro de la app seguirá funcionando.'
+        : null,
+  );
+
   const handleToggleNotifications = async () => {
-    if (!settings.notificationsEnabled && typeof Notification !== 'undefined') {
-      if (Notification.permission === 'default') {
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') return;
-      } else if (Notification.permission === 'denied') {
+    if (!settings.notificationsEnabled) {
+      if (!isNotificationSupported) {
+        setNotificationHint(
+          'Tu navegador actual no soporta notificaciones del sistema; el aviso visual dentro de la app seguirá funcionando.',
+        );
         return;
       }
+      if (Notification.permission === 'default') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          setNotificationHint(
+            'Permiso no concedido. Actívalas en el candado junto a la URL si deseas avisos de Windows. El aviso visual dentro de la app seguirá funcionando.',
+          );
+          return;
+        }
+      } else if (Notification.permission === 'denied') {
+        setNotificationHint(
+          'Las notificaciones están bloqueadas en tu navegador. Actívalas en el candado junto a la URL (pomodoro.nivonode.com.mx). El aviso visual dentro de la app seguirá funcionando.',
+        );
+        return;
+      }
+      setNotificationHint(null);
     }
     onChange({ ...settings, notificationsEnabled: !settings.notificationsEnabled });
   };
@@ -167,6 +193,12 @@ export function SettingsModal({ settings, onChange, onClose }: SettingsModalProp
                 className="w-4 h-4 rounded border-[#233554] bg-[#0A192F] cursor-pointer"
               />
             </label>
+
+            {notificationHint && (
+              <p className="text-xs text-[#94A3B8] bg-[#0A192F] border border-[#1E2D4A] rounded-lg p-2.5 leading-relaxed">
+                {notificationHint}
+              </p>
+            )}
           </div>
         </div>
 

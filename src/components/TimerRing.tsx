@@ -6,6 +6,8 @@ interface TimerRingProps {
   totalSeconds: number;
   completedCycles: number;
   cyclesBeforeLongBreak: number;
+  dailyBlocks: number;
+  dailyMinutes: number;
   isRunning: boolean;
   onSelectPhase: (phase: Phase) => void;
   onStartPause: () => void;
@@ -40,6 +42,8 @@ export function TimerRing({
   totalSeconds,
   completedCycles,
   cyclesBeforeLongBreak,
+  dailyBlocks,
+  dailyMinutes,
   isRunning,
   onSelectPhase,
   onStartPause,
@@ -148,6 +152,9 @@ export function TimerRing({
         </div>
         <span className="text-xs text-[#64748B]">
           {cyclesBeforeLongBreak} bloques de enfoque antes del descanso largo
+        </span>
+        <span className="text-xs text-[#8892B0] tabular-nums">
+          Hoy: {dailyBlocks} {dailyBlocks === 1 ? 'bloque' : 'bloques'} · {dailyMinutes} min
         </span>
       </div>
 

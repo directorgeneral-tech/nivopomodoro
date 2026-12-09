@@ -3,11 +3,13 @@ import { CompletionToast } from './components/CompletionToast';
 import { CustomTimesPanel } from './components/CustomTimesPanel';
 import { Header } from './components/Header';
 import { PresetSelector } from './components/PresetSelector';
+import { RoundCelebrationModal } from './components/RoundCelebrationModal';
 import { SettingsModal } from './components/SettingsModal';
 import { TimerRing } from './components/TimerRing';
 import { DEFAULT_BEHAVIOR_SETTINGS, DEFAULT_PRESETS } from './data/mockPresets';
 import type { BehaviorSettings, Phase, PresetKey, TimerPreset } from './types/pomodoro';
 import { initAnalytics, trackEvent } from './utils/analytics';
+import { loadDailyStats, recordFocusBlock, type DailyStats } from './utils/dailyStats';
 import { playAlertSound } from './utils/sound';
 
 function getPhaseMinutes(preset: TimerPreset, phase: Phase): number {
@@ -31,6 +33,8 @@ export function App() {
   );
   const [showCustomTimes, setShowCustomTimes] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [dailyStats, setDailyStats] = useState<DailyStats>(() => loadDailyStats());
   const [toastMessage, setToastMessage] = useState<{ title: string; body: string } | null>(null);
 
   const activeConfig = presets[activePresetKey];
@@ -104,6 +108,13 @@ export function App() {
       setRemainingSeconds(nextSeconds);
 
       if (fromTimerCompletion) {
+        if (phase === 'focus') {
+          const updatedStats = recordFocusBlock(activeConfig.focusMinutes);
+          setDailyStats(updatedStats);
+          if (nextPhase === 'longBreak') {
+            setShowCelebration(true);
+          }
+        }
         trackEvent('block_completed', {
           finished_phase: phase,
           next_phase: nextPhase,
@@ -216,6 +227,8 @@ export function App() {
           totalSeconds={totalSeconds}
           completedCycles={completedCycles}
           cyclesBeforeLongBreak={activeConfig.cyclesBeforeLongBreak}
+          dailyBlocks={dailyStats.blocks}
+          dailyMinutes={dailyStats.minutes}
           isRunning={isRunning}
           onSelectPhase={handleSelectPhase}
           onStartPause={() => {
@@ -276,6 +289,20 @@ export function App() {
           title={toastMessage.title}
           body={toastMessage.body}
           onDismiss={() => setToastMessage(null)}
+        />
+      )}
+
+      {showCelebration && (
+        <RoundCelebrationModal
+          cyclesCount={activeConfig.cyclesBeforeLongBreak}
+          longBreakMinutes={activeConfig.longBreakMinutes}
+          dailyBlocks={dailyStats.blocks}
+          dailyMinutes={dailyStats.minutes}
+          onStartLongBreak={() => {
+            setShowCelebration(false);
+            setIsRunning(true);
+          }}
+          onClose={() => setShowCelebration(false)}
         />
       )}
     </div>
