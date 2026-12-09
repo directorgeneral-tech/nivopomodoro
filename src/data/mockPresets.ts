@@ -44,6 +44,6 @@ export const DEFAULT_BEHAVIOR_SETTINGS: BehaviorSettings = {
   autoStartFocus: false,
   soundEnabled: true,
   soundType: 'bell',
-  soundVolume: 0.7,
+  soundVolume: 0.85,
   notificationsEnabled: false,
 };

@@ -20,49 +20,55 @@ export function playAlertSound(type: SoundType, volume: number): void {
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  const clampedVolume = Math.max(0.05, Math.min(1, volume));
+  const clampedVolume = Math.max(0.1, Math.min(1, volume));
   const now = ctx.currentTime;
 
   if (type === 'bell') {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, now); // D5
-    gain.gain.setValueAtTime(clampedVolume * 0.4, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.95);
+    // 3 clear bell chimes so it is noticeable even with background music
+    [0, 0.52, 1.04].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(659.25, now + offset); // E5
+      gain.gain.setValueAtTime(clampedVolume * 0.75, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.48);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.5);
+    });
     return;
   }
 
   if (type === 'pulse') {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(440, now);
-    osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
-    gain.gain.setValueAtTime(clampedVolume * 0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.4);
+    // 3 crisp digital pulses
+    [0, 0.36, 0.72].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now + offset); // C5
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + offset + 0.16); // G5
+      gain.gain.setValueAtTime(clampedVolume * 0.75, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.32);
+    });
     return;
   }
 
-  // double
-  [0, 0.22].forEach((offset) => {
+  // 'double' -> 3 high, distinct alert tones
+  [0, 0.34, 0.68].forEach((offset) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now + offset); // C5
-    gain.gain.setValueAtTime(clampedVolume * 0.35, now + offset);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+    osc.frequency.setValueAtTime(880, now + offset); // A5
+    gain.gain.setValueAtTime(clampedVolume * 0.75, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.26);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now + offset);
-    osc.stop(now + offset + 0.2);
+    osc.stop(now + offset + 0.28);
   });
 }

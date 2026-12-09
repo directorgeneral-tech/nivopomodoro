@@ -9,9 +9,9 @@ interface SettingsModalProps {
 }
 
 const SOUND_OPTIONS: { value: SoundType; label: string }[] = [
-  { value: 'bell', label: 'Campana suave' },
-  { value: 'pulse', label: 'Pulso digital' },
-  { value: 'double', label: 'Doble tono' },
+  { value: 'bell', label: 'Campana (3 toques)' },
+  { value: 'pulse', label: 'Pulso digital (3 toques)' },
+  { value: 'double', label: 'Tono agudo (3 toques)' },
 ];
 
 export function SettingsModal({ settings, onChange, onClose }: SettingsModalProps) {
