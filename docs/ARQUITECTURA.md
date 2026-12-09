@@ -29,3 +29,7 @@ Las alertas sonoras se generan mediante `AudioContext` (Web Audio API) en tiempo
 `vite.config.ts` integra `vite-plugin-pwa` con `registerType: 'autoUpdate'` y Workbox (`globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']`), generando `manifest.webmanifest` y el Service Worker (`sw.js`) automáticamente al compilar con `npm run build`. `index.html` enlaza `favicon.svg` (reloj de arena con arena Cyan `#00F5D4`) y los iconos `pwa-192x192.png` / `apple-touch-icon.png` sobre el color de tema `#0A192F`.
 
 Al finalizar cualquier bloque, `App.tsx` dispara siempre `CompletionToast` dentro de la app (con `favicon.svg`) y, si el usuario otorgó permiso en **Ajustes**, envía también la notificación nativa del navegador (`Notification`).
+
+## 5. Analítica de Eventos (`src/utils/analytics.ts`)
+
+Integración con **PostHog** (`us.i.posthog.com`) usando `persistence: 'localStorage'`, `autocapture: false` y un `device_id` anónimo generado localmente. Todos los envíos están encapsulados en `try/catch` para no afectar el uso offline ni navegadores con bloqueadores. Eventos registrados: `app_opened`, `pwa_installed`, `preset_selected`, `timer_started`, `timer_paused`, `timer_reset`, `timer_skipped`, `block_completed` y `settings_changed`.

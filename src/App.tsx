@@ -7,6 +7,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { TimerRing } from './components/TimerRing';
 import { DEFAULT_BEHAVIOR_SETTINGS, DEFAULT_PRESETS } from './data/mockPresets';
 import type { BehaviorSettings, Phase, PresetKey, TimerPreset } from './types/pomodoro';
+import { initAnalytics, trackEvent } from './utils/analytics';
 import { playAlertSound } from './utils/sound';
 
 function getPhaseMinutes(preset: TimerPreset, phase: Phase): number {
@@ -34,6 +35,10 @@ export function App() {
 
   const activeConfig = presets[activePresetKey];
   const totalSeconds = getPhaseMinutes(activeConfig, phase) * 60;
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
 
   // Update browser tab title with live countdown
   useEffect(() => {
@@ -99,6 +104,12 @@ export function App() {
       setRemainingSeconds(nextSeconds);
 
       if (fromTimerCompletion) {
+        trackEvent('block_completed', {
+          finished_phase: phase,
+          next_phase: nextPhase,
+          cycle: nextCompletedCycles,
+          preset: activePresetKey,
+        });
         notifyPhaseComplete(phase, nextPhase, nextCompletedCycles);
         const shouldAutoStart =
           nextPhase === 'focus'
@@ -106,10 +117,14 @@ export function App() {
             : behaviorSettings.autoStartBreaks;
         setIsRunning(shouldAutoStart);
       } else {
+        trackEvent('timer_skipped', {
+          phase,
+          preset: activePresetKey,
+        });
         setIsRunning(false);
       }
     },
-    [phase, completedCycles, activeConfig, behaviorSettings, notifyPhaseComplete],
+    [phase, completedCycles, activeConfig, activePresetKey, behaviorSettings, notifyPhaseComplete],
   );
 
   // Countdown tick
@@ -137,6 +152,7 @@ export function App() {
   };
 
   const handleReset = () => {
+    trackEvent('timer_reset', { phase, preset: activePresetKey });
     setIsRunning(false);
     setRemainingSeconds(getPhaseMinutes(activeConfig, phase) * 60);
   };
@@ -147,6 +163,10 @@ export function App() {
       setShowCustomTimes(true);
       return;
     }
+    trackEvent('preset_selected', {
+      preset: key,
+      focus_minutes: presets[key].focusMinutes,
+    });
     setShowCustomTimes(false);
     setIsRunning(false);
     setCompletedCycles(0);
@@ -164,6 +184,12 @@ export function App() {
       ...presets.custom,
       ...values,
     };
+    trackEvent('preset_selected', {
+      preset: 'custom',
+      focus_minutes: updatedCustom.focusMinutes,
+      short_break_minutes: updatedCustom.shortBreakMinutes,
+      long_break_minutes: updatedCustom.longBreakMinutes,
+    });
     setPresets((prev) => ({ ...prev, custom: updatedCustom }));
     setActivePresetKey('custom');
     setShowCustomTimes(false);
@@ -192,7 +218,17 @@ export function App() {
           cyclesBeforeLongBreak={activeConfig.cyclesBeforeLongBreak}
           isRunning={isRunning}
           onSelectPhase={handleSelectPhase}
-          onStartPause={() => setIsRunning((prev) => !prev)}
+          onStartPause={() => {
+            setIsRunning((prev) => {
+              const next = !prev;
+              trackEvent(next ? 'timer_started' : 'timer_paused', {
+                phase,
+                preset: activePresetKey,
+                remaining_seconds: remainingSeconds,
+              });
+              return next;
+            });
+          }}
           onReset={handleReset}
           onSkip={() => advanceToNextPhase(false)}
         />
@@ -221,7 +257,16 @@ export function App() {
       {showSettingsModal && (
         <SettingsModal
           settings={behaviorSettings}
-          onChange={setBehaviorSettings}
+          onChange={(next) => {
+            setBehaviorSettings(next);
+            trackEvent('settings_changed', {
+              auto_start_breaks: next.autoStartBreaks,
+              auto_start_focus: next.autoStartFocus,
+              sound_enabled: next.soundEnabled,
+              sound_type: next.soundType,
+              notifications_enabled: next.notificationsEnabled,
+            });
+          }}
           onClose={() => setShowSettingsModal(false)}
         />
       )}

@@ -2,8 +2,8 @@
 
 Temporizador minimalista de enfoque basado en la **técnica Pomodoro** de Francesco Cirillo, desarrollado con **Vite + React + TypeScript + Tailwind CSS** bajo la identidad visual oficial de **NIVONODE**.
 
-- **Dominio objetivo:** `pomodoro.nivonode.com.mx` (Cloudflare Pages)
-- **Estado actual:** Fase 2 — PWA habilitada (`manifest.webmanifest`, iconos y Service Worker con soporte offline).
+- **Dominio objetivo:** `pomodoro.nivonode.com.mx` (Cloudflare Workers + Assets)
+- **Estado actual:** Fase 3 — PWA habilitada + Analítica de eventos de uso con PostHog (`us.i.posthog.com`).
 
 ---
 
@@ -85,7 +85,8 @@ nivopomodoro/
 │   ├── types/
 │   │   └── pomodoro.ts          # Tipos TypeScript
 │   ├── utils/
-│   │   └── sound.ts             # Síntesis de alertas sonoras con Web Audio API
+│   │   ├── analytics.ts         # Eventos anónimos con PostHog (resiliente offline)
+│   │   └── sound.ts             # Síntesis de alertas sonoras (3 toques) con Web Audio API
 │   ├── App.tsx                  # Estado principal del temporizador y transiciones de ciclo
 │   ├── index.css                # Configuración Tailwind CSS v4 y estilos base
 │   └── main.tsx                 # Punto de entrada React
