@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CompletionToast } from './components/CompletionToast';
 import { CustomTimesPanel } from './components/CustomTimesPanel';
+import { GuideModal } from './components/GuideModal';
 import { Header } from './components/Header';
 import { PresetSelector } from './components/PresetSelector';
 import { RoundCelebrationModal } from './components/RoundCelebrationModal';
@@ -32,6 +33,7 @@ export function App() {
     DEFAULT_BEHAVIOR_SETTINGS,
   );
   const [showCustomTimes, setShowCustomTimes] = useState(false);
+  const [showGuideModal, setShowGuideModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [dailyStats, setDailyStats] = useState<DailyStats>(() => loadDailyStats());
@@ -217,6 +219,10 @@ export function App() {
         onToggleSound={() =>
           setBehaviorSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
         }
+        onOpenGuide={() => {
+          setShowGuideModal(true);
+          trackEvent('guide_opened');
+        }}
         onOpenSettings={() => setShowSettingsModal(true)}
       />
 
@@ -266,6 +272,8 @@ export function App() {
         <span>NIVONODE · Automatiza hoy. Escala mañana.</span>
         <span>pomodoro.nivonode.com.mx</span>
       </footer>
+
+      {showGuideModal && <GuideModal onClose={() => setShowGuideModal(false)} />}
 
       {showSettingsModal && (
         <SettingsModal

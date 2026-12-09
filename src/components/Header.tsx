@@ -1,12 +1,18 @@
-import { SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 
 interface HeaderProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onOpenGuide: () => void;
   onOpenSettings: () => void;
 }
 
-export function Header({ soundEnabled, onToggleSound, onOpenSettings }: HeaderProps) {
+export function Header({
+  soundEnabled,
+  onToggleSound,
+  onOpenGuide,
+  onOpenSettings,
+}: HeaderProps) {
   return (
     <header className="w-full max-w-3xl mx-auto px-6 pt-6 pb-4 flex items-center justify-between border-b border-[#1E2D4A]">
       <div className="flex items-center gap-3">
@@ -32,6 +38,16 @@ export function Header({ soundEnabled, onToggleSound, onOpenSettings }: HeaderPr
             <VolumeX className="w-3.5 h-3.5" />
           )}
           <span className="hidden sm:inline">{soundEnabled ? 'Sonido activo' : 'Silencio'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenGuide}
+          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#94A3B8] hover:text-[#E2E8F0] hover:bg-[#112240] border border-[#1E2D4A] transition-colors flex items-center gap-1.5 cursor-pointer"
+          title="Guía de uso, metodología e instalación PWA"
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Guía</span>
         </button>
 
         <button

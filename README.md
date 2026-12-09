@@ -74,19 +74,22 @@ nivopomodoro/
 │   └── pwa-512x512.png          # Icono PWA (512x512, estándar y maskable)
 ├── src/
 │   ├── components/
-│   │   ├── CompletionToast.tsx  # Aviso visual en pantalla al finalizar un bloque
-│   │   ├── CustomTimesPanel.tsx # Editor de tiempos personalizados
-│   │   ├── Header.tsx           # Cabecera con logo, silencio rápido y ajustes
-│   │   ├── PresetSelector.tsx   # Selector de estilos de trabajo
-│   │   ├── SettingsModal.tsx    # Ajustes de comportamiento (auto-inicio, audio, notificaciones)
-│   │   └── TimerRing.tsx        # Reloj circular, fases, indicador de ciclos y controles
+│   │   ├── CompletionToast.tsx        # Aviso visual en pantalla al finalizar un bloque
+│   │   ├── CustomTimesPanel.tsx       # Editor de tiempos personalizados
+│   │   ├── GuideModal.tsx             # Guía de metodología, uso, PWA y marca NIVONODE
+│   │   ├── Header.tsx                 # Cabecera con logo, silencio rápido, guía y ajustes
+│   │   ├── PresetSelector.tsx         # Selector de estilos de trabajo
+│   │   ├── RoundCelebrationModal.tsx  # Celebración al completar ronda (4/4)
+│   │   ├── SettingsModal.tsx          # Ajustes de comportamiento (auto-inicio, audio, notificaciones)
+│   │   └── TimerRing.tsx              # Reloj circular, fases, indicador de ciclos y contador diario
 │   ├── data/
-│   │   └── mockPresets.ts       # Perfiles y configuración inicial por defecto
+│   │   └── mockPresets.ts             # Perfiles y configuración inicial por defecto
 │   ├── types/
-│   │   └── pomodoro.ts          # Tipos TypeScript
+│   │   └── pomodoro.ts                # Tipos TypeScript
 │   ├── utils/
-│   │   ├── analytics.ts         # Eventos anónimos con PostHog (resiliente offline)
-│   │   └── sound.ts             # Síntesis de alertas sonoras (3 toques) con Web Audio API
+│   │   ├── analytics.ts               # Eventos anónimos con PostHog (resiliente offline)
+│   │   ├── dailyStats.ts              # Contador diario en localStorage
+│   │   └── sound.ts                   # Síntesis de alertas sonoras (3 toques) con Web Audio API
 │   ├── App.tsx                  # Estado principal del temporizador y transiciones de ciclo
 │   ├── index.css                # Configuración Tailwind CSS v4 y estilos base
 │   └── main.tsx                 # Punto de entrada React
