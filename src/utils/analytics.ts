@@ -3,8 +3,37 @@ import posthog from 'posthog-js';
 const POSTHOG_KEY = 'phc_t79xLM8FqkX4x4uc3ipfyoWwMdzH4d2mmfHQpg2n2Soe';
 const POSTHOG_HOST = 'https://us.i.posthog.com';
 const DEVICE_ID_KEY = 'nivopomodoro_device_id';
+const INTERNAL_FLAG_KEY = 'nivopomodoro_internal';
 
 let initialized = false;
+let isInternalDevice = false;
+
+function checkInternalDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get('interno');
+    if (param === '1') {
+      window.localStorage.setItem(INTERNAL_FLAG_KEY, 'true');
+      params.delete('interno');
+      const cleanSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+      return true;
+    }
+    if (param === '0') {
+      window.localStorage.removeItem(INTERNAL_FLAG_KEY);
+      params.delete('interno');
+      const cleanSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+      return false;
+    }
+    return window.localStorage.getItem(INTERNAL_FLAG_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function getOrCreateDeviceId(): string {
   try {
@@ -31,6 +60,12 @@ export function isRunningAsPwa(): boolean {
 export function initAnalytics(): void {
   if (initialized || typeof window === 'undefined') return;
   try {
+    isInternalDevice = checkInternalDevice();
+    if (isInternalDevice) {
+      initialized = true;
+      return;
+    }
+
     posthog.init(POSTHOG_KEY, {
       api_host: POSTHOG_HOST,
       persistence: 'localStorage',
@@ -62,7 +97,7 @@ export function trackEvent(
   eventName: string,
   properties?: Record<string, string | number | boolean>,
 ): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isInternalDevice) return;
   try {
     posthog.capture(eventName, properties);
   } catch {
